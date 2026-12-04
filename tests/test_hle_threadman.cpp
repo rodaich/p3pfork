@@ -259,6 +259,48 @@ int main() {
         std::cout << "  [PASS] Test F: Thread return trampoline, termination, and scheduler continuation\n";
     }
 
+    // 8. PSP alarm scheduling, cancellation, UID errors and guest handler ABI
+    {
+        psprecomp::Runtime runtime(32u * 1024u * 1024u);
+        p3p3ds::KernelState kernel;
+        auto &tm = kernel.threads();
+        const std::int32_t root_uid = tm.init_root_thread("alarm_root", 0x08804108u,
+            0x09FFFF00u, 0x08C42A50u);
+        TEST_CHECK(root_uid > 0);
+        runtime.cpu().set_gpr(28, 0x08C42A50u);
+        runtime.cpu().set_gpr(29, 0x09FFFF00u);
+        runtime.cpu().pc = 0x08804108u;
+
+        constexpr std::uint32_t kAlarmHandler = 0x08805000u;
+        constexpr std::uint32_t kCommon = 0x12345678u;
+        TEST_CHECK(runtime.memory().contains(kAlarmHandler, 4u));
+        TEST_CHECK_EQ(tm.set_alarm(runtime, 10u, 0u, kCommon),
+                      p3p3ds::hle::SCE_KERNEL_ERROR_ILLEGAL_ENTRY);
+        TEST_CHECK_EQ(tm.set_alarm(runtime, 10u, kAlarmHandler + 1u, kCommon),
+                      p3p3ds::hle::SCE_KERNEL_ERROR_ILLEGAL_ENTRY);
+
+        const auto cancelled = tm.set_alarm(runtime, 10u, kAlarmHandler, kCommon);
+        TEST_CHECK(cancelled > 0);
+        TEST_CHECK_EQ(tm.cancel_alarm(cancelled), 0);
+        TEST_CHECK_EQ(tm.cancel_alarm(cancelled), p3p3ds::hle::SCE_KERNEL_ERROR_UNKNOWN_ALMID);
+
+        const auto fired = tm.set_alarm(runtime, 1u, kAlarmHandler, kCommon);
+        TEST_CHECK(fired > 0);
+        const auto interrupted_pc = runtime.cpu().pc;
+        tm.on_syscall_return(runtime, runtime.cpu());
+        TEST_CHECK_EQ(runtime.cpu().pc, kAlarmHandler);
+        TEST_CHECK_EQ(runtime.cpu().gpr[4], kCommon);
+        TEST_CHECK_EQ(runtime.cpu().gpr[31], p3p3ds::hle::ThreadManager::kGuestCallReturnSentinel);
+
+        // Simulate the guest handler returning: its interrupted context is restored.
+        runtime.cpu().set_gpr(2, 0u);
+        tm.guest_call_returned(runtime, runtime.cpu());
+        TEST_CHECK_EQ(runtime.cpu().pc, interrupted_pc);
+        TEST_CHECK_EQ(tm.cancel_alarm(fired),
+                      p3p3ds::hle::SCE_KERNEL_ERROR_UNKNOWN_ALMID);
+        std::cout << "  [PASS] PSP alarms: validation, cancellation, deadline dispatch and guest ABI\\n";
+    }
+
     if (g_failure_count > 0) {
         std::cerr << "[FAIL] " << g_failure_count << " test check(s) failed.\n";
         return 1;
