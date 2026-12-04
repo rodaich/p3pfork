@@ -1163,11 +1163,10 @@ void Runtime::event_map(std::string type, std::map<std::string, std::uint64_t> f
     const auto count = ++event_type_counts[type];
     if (const auto limit = event_type_limits.find(type); limit != event_type_limits.end() && count > limit->second)
         return;
-    if (events.size() >= event_budget) {
-        if (stopped_) return;
-        stopped_ = true; stop_reason_ = "Diagnostic event budget exceeded";
-        throw FrontierHalt{};
-    }
+    // Diagnostics are observational only: exhausting the trace buffer must
+    // never halt guest execution. Keep the first event_budget records and
+    // silently drop later records so long-running games can continue.
+    if (events.size() >= event_budget) return;
     events.push_back({std::move(type), diagnostic_pc, runtime_thread_uid(), std::move(fields), std::move(detail)});
     if (event_observer) event_observer();
 }
