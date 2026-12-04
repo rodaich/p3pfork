@@ -1,0 +1,275 @@
+# P3P3DS — Nintendo 3DS Platform Architecture & Runtime Integration Guide
+
+This document details the hardware architecture, OS services, constraints, and integration requirements for porting the **P3P3DS** runtime to the **New Nintendo 3DS / New 2DS XL** family of systems.
+
+---
+
+## 1. Target Hardware Specifications
+
+| Specification | Old 3DS / 2DS (CTR) | New 3DS / New 3DS XL / New 2DS XL (SNAKE) | P3P3DS Target Note |
+| :--- | :--- | :--- | :--- |
+| **CPU** | Dual-core ARM11 MPCore @ 268 MHz | **Quad-core ARM11 MPCore @ 804 MHz** | **Mandatory.** 3x clock speed + extra user core. Old 3DS is intentionally unsupported. |
+| **FPU** | VFPv2 (single precision hardware) | **VFPv2 (single precision hardware)** | VFPU vector ops lower to VFPv2 scalar/vector loops. |
+| **Total FCRAM** | 128 MB | **256 MB** | Double total system memory. |
+| **App Usable RAM** | 64 MB (or ~80 MB extended) | **124 MB to 178 MB** (via New 3DS memory modes) | Ample room for 34 MB guest arena + recompiled binary. |
+| **VRAM** | 6 MB embedded VRAM | **6 MB embedded VRAM** | Used for display framebuffers and depth/stencil buffers. |
+| **GPU** | DMP PICA200 @ 268 MHz | **DMP PICA200 @ 268 MHz** | Programmable vertex pipeline + 6 Tev combiner stages. |
+| **Top Screen** | 400x240 (or 800x240 3D) | **400x240 (or 800x240 3D)** | PSP is 480x272. Top screen scales to 400x227 (aspect ratio preserved). |
+| **Bottom Screen** | 320x240 Resistive Touch | **320x240 Resistive Touch** | Ideal for status HUD, minimap, inventory, or touch shortcuts. |
+| **Controls** | Circle Pad, D-Pad, ABXY, L/R, Select/Start | **+ C-Stick, ZL, ZR** | Extra inputs map to camera rotation and shortcuts. |
+
+---
+
+## 2. Core Horizon OS Services & `libctru` Integration
+
+### 2.1. System Initialization & Clock Boost
+To unlock the full 804 MHz CPU frequency and L2 cache on New 3DS, the runtime must initialize Horizon OS services with speedup enabled:
+
+```c
+#include <3ds.h>
+
+void platform_init(void) {
+    // 1. Initialize core OS services
+    gfxInitDefault();
+    romfsInit();
+    archiveMountSdmc();
+    
+    // 2. Enable New 3DS CPU clock boost (804 MHz + L2 cache)
+    osSetSpeedupEnable(true);
+    
+    // 3. (Optional) APT_SetAppCpuTimeLimit(n) unlocks one thread on Core 1
+    //    (the system core), NOT Core 2 -- see section 3.
+}
+```
+
+[VERIFIED] `osSetSpeedupEnable(true)` is called in `platform/3ds/main.cpp`. It does nothing, without an error, if `ptm:sysm` cannot be opened (`3ds/libctru/libctru/source/os.c`); the runtime does not yet check that the 804 MHz clock is really active. [UNVERIFIED] that it is active under the Homebrew Launcher.
+
+### 2.2. Memory Layout & Allocation Strategy
+New 3DS provides separate memory allocators in `libctru`:
+1. **Application Heap (`malloc` / `new`):**
+   - Managed by the system heap.
+   - Used for the Recompiled Executable's `.data` / `.bss`, and the 32 MiB PSP Guest RAM arena (`uint8_t guest_ram[32 * 1024 * 1024]`).
+2. **Linear Memory (`linearAlloc`):**
+   - Physically contiguous memory required for GPU DMA transfers (textures, vertex buffers, and display transfer targets).
+   - Used for the PICA200 command buffer, dynamic vertex buffers, and swizzled texture cache.
+3. **VRAM (`vramAlloc`):**
+   - High-speed 6 MB internal memory.
+   - Used for PICA200 color render targets (`C3D_RenderTarget`) and depth buffers.
+
+```text
+┌────────────────────────────────────────────────────────┐
+│               New 3DS Physical FCRAM (256 MB)          │
+├───────────────────────────────┬────────────────────────┤
+│ OS / System Reserved (78 MB)  │ Available App (178 MB) │
+├───────────────────────────────┴────────────────────────┤
+│ Application Memory Breakdown:                          │
+│ ├── Statically Recompiled Code (.text): ~35 MB         │
+│ ├── Guest RAM Arena (32 MB):             32 MB         │
+│ ├── Guest VRAM Mirror (2 MB):             2 MB         │
+│ ├── Linear Memory (Textures / Meshes):   30 MB         │
+│ ├── Citro3D Command Buffers & Buffers:    8 MB         │
+│ └── Free Heap for VFS & CPK Cache:      ~71 MB         │
+└────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 3. Multithreading & Core Allocation
+
+Core availability, from `3ds/libctru/libctru/include/3ds/thread.h` (`threadCreate` documentation) [VERIFIED]:
+- **Core 0 (application core):** always available.
+- **Core 1 (system core):** one application thread, only after `APT_SetAppCpuTimeLimit`.
+- **Core 2 (New 3DS only):** needs exheader kernel flag `0x2000` or the BASE memory region. `APT_SetAppCpuTimeLimit` does **not** unlock it ([WRONG]: earlier versions of this document and `VERIFICATION.md` said it did).
+- **Core 3:** not available to applications.
+
+Current state [VERIFIED, `platform/3ds`, `core/src`]: everything runs on Core 0. There is no `threadCreate`; GE lists run synchronously inside `sceGeListEnQueue` / `sceGeListUpdateStallAddr` (`core/src/hle/ge.cpp`, `pump`), including vertex unpack and citro3d calls.
+
+Design target (not implemented, [UNVERIFIED]):
+1. **Audio mixing to NDSP** first: low risk, and it shows whether Core 2 can be used at all. DaedalusX64-3DS creates a Core 2 thread from a `.3dsx` (`references/DaedalusX64-3DS/Source/SysCTR/HLEAudio/AudioPluginCTR.cpp`); whether this works for our `.3dsx` under the Homebrew Launcher is [UNVERIFIED]. `threadCreate` returns NULL on failure, so a Core 0 fallback is required.
+2. **GE back end:** list parsing, registers, `sceGeGetCmd`/`GetMtx` and callbacks stay on the main thread; draws (pointers plus a state snapshot) are queued to a Core 2 worker that does vertex copy, texture decode and citro3d calls. The main thread blocks at sync points, callback delivery and CPU writes into render targets. Measure first on the PC how much guest time passes between enqueue and sync.
+
+```c
+Thread worker = threadCreate(worker_entry, NULL, 0x8000, 0x30, 2 /* Core 2 */, false);
+if (worker == NULL) { /* Core 2 not available: run the work on Core 0 */ }
+```
+
+---
+
+## 4. GPU & Graphics Backend: Citro3D / PICA200
+
+### 4.1. Rendering Architecture
+The PSP Graphics Engine (GE) processes a command stream containing state changes and draw primitives:
+- State commands: `CMD_TEXTURE`, `CMD_TEXFORMAT`, `CMD_BLEND`, `CMD_ALPHATEST`, `CMD_DEPTHFUNC`.
+- Draw commands: `CMD_PRIM` (Points, Lines, Triangles, Triangle Strips, Sprites/Rectangles).
+
+In P3P3DS, this maps to Citro3D:
+```text
+PSP GE Display List
+       │
+       ▼ [Parser in Core 2 Worker Thread]
+┌───────────────────────────────────────────────────────┐
+│ Citro3D Command Translation                           │
+│ ├── 2D Sprites (Rectangles)                           │
+│ │   └── Direct textured quad emission with ortho proj │
+│ ├── 3D Geometry (Models/Dungeons)                     │
+│ │   └── Citro3D vertex buffer + PICA vertex shader    │
+│ └── Blend / Alpha States                              │
+│     └── Citro3D Tev Combiner Stages                   │
+└───────────────────────────────────────────────────────┘
+       │
+       ▼
+PICA200 Hardware Rendering into 3DS Top Screen Render Target
+```
+
+### 4.2. Texture Swizzling (Morton Tiling)
+- PSP textures are linear: pixel `(x, y)` is at `y * pitch + x`.
+- 3DS PICA200 requires textures in **Morton (Z-order) 8x8 tiled format**.
+- A texture upload routine converts linear PSP textures to tiled 3DS format upon texture bind, caching converted textures in a hash table keyed by PSP VRAM address.
+
+### 4.3. Screen Scaling (PSP 480x272 -> 3DS 400x240)
+- **Direct Fit:** 480x272 downscaled by factor 0.8333 yields **400x227**, centered on the 400x240 screen with a negligible 6-pixel letterbox top and bottom.
+- **Display Transfer:** The PICA200 display transfer engine (`C3D_SyncDisplayTransfer`) performs hardware downscaling and color conversion automatically at zero CPU cost!
+
+---
+
+### 4.4. Implemented: PICA200 GE backend (2026-10-01)
+`platform/3ds/gpu_renderer.cpp` (`GpuRenderer`, a `GeRenderer`). Vertex decoding/transform and texel decoding are shared with the software renderer in `core/src/ge/geometry.cpp`; the CPU produces screen-space vertices `(x*w, y*w, z*w, w)` and the vertex shader (`platform/3ds/shaders/ge.v.pica`) only maps pixels to clip space.
+
+Design driven by the GE census of the first game day (2,018,478 draws, PC runner): exactly two render targets, `0x04000000` and `0x04088000`, both 8888; 35,446 textured draws sample a texture that starts exactly at one of them (render-to-texture); no block transfers; all 117,286 sprites are clear-mode draws; 1,498 CPU stores into a colour buffer (the movie).
+- One 512x512 RGBA8 VRAM texture + render target per PSP framebuffer address (max 4), one shared D24S8 depth buffer; a texture at a target's address binds the target (render-to-texture).
+- Texture cache keyed by parameters + palette, validated by a content hash once per GPU frame; decoded to RGB565/RGBA5551/RGBA4/RGBA8 matching the PSP format; textures used by the current frame are never rewritten (new texture, old one freed next frame); 6 MiB budget with LRU eviction.
+- Fragment state from GE registers: texture function (modulate/decal/blend/replace/add, colour doubling) on TEV stage 0, alpha test, blending (doubled-alpha factors and the second fixed colour approximated), depth test/mask, per-channel colour mask (alpha/stencil never written outside clear mode), clear mode, scissor, culling, texture filter/wrap.
+- CPU-written framebuffers (`vram_write_observer`) are uploaded from guest memory, both for presentation and before the GE draws on top of them.
+- Presentation: the displayed target is scaled to 400x240 by the GPU (linear filter).
+- Not done: lights, fog, points/lines (31,086 line strips in the first day, not drawn by the software renderer either), stencil/logic ops, GPU pixels written back to guest EDRAM (CPU readback of a GPU-drawn frame sees stale data).
+
+Orientation [VERIFIED] in Azahar with test bars drawn by the GPU and by CPU tiling: a PICA texture's memory rows run bottom-up (memory row k is sampled at t = (h-1-k)/h); with NDC y growing with PSP y, GPU-drawn PSP row y is read back at t = y/512. CPU uploads therefore store PSP row y in memory row h-1-y. Result: the ATLUS and CRIWARE logo bounding boxes on the 3DS frame dumps are identical to the PC software frames scaled to 400x240 ((93,91)-(306,150) and (150,67)-(249,172)).
+
+Measured in Azahar (New 3DS mode, emulator speed, not hardware): logos/title/main menu at 92 % of real time and 45 presented fps (software renderer: 6 %, 2 fps); wall time split HLE 49 % (GE rendering 6 %, presentation 6 %), AOT + dispatch 45 %. Movies: no H.264 decoder, so while a CPU-written picture is shown and movie frames are decoded the runner presses START, which skips the opening movie (PC: title 0.6 s after START instead of at 133 s). Next blocker: `sceUtilitySavedataInitStart` (LOAD GAME).
+
+## 5. Audio Subsystem: NDSP Integration
+
+### 5.1. Hardware DSP (Digital Signal Processor)
+Nintendo 3DS features a dedicated Teak DSP capable of mixing up to 24 independent hardware channels with volume, panning, and surround filtering.
+- Initialized via `ndspInit()`.
+- Supports 16-bit PCM and DSP-ADPCM.
+
+### 5.2. Audio Mapping
+1. **BGM Music (`sceAtrac3plus`):**
+   - Decoded via a lightweight ATRAC3+ decoder into a stereo 16-bit PCM circular buffer.
+   - Streamed to NDSP channel 0 with double-buffering (`ndspChnWaveBufAdd`).
+2. **Sound Effects (`sceSasCore` / `sceAudio`):**
+   - Mapped to NDSP channels 1 through 16.
+   - P3P's voice clips and battle sounds play natively with hardware mixing.
+
+---
+
+## 6. Storage & SDMC Virtual File System
+
+- Access to Nintendo 3DS SD card is handled by `libctru` via `archiveMountSdmc()`.
+- Standard SD card directory structure for P3P3DS:
+  ```text
+  sdmc:/p3p3ds/
+  ├── config.ini
+  ├── data/
+  │   └── data.cpk         # Base game archive extracted from legal UMD
+  ├── mods/
+  │   ├── bind/            # Loose file overrides
+  │   ├── mod.cpk          # Primary mod archive (e.g. Russian translation)
+  │   └── mod1.cpk         # Optional secondary mod archive
+  └── saves/               # PSP format save games
+  ```
+- File reads from SDMC are buffered in 64 KiB chunks to maintain 10–15 MB/s transfer speeds on Class 10 SD cards.
+
+---
+
+## 7. Controls & Button Mapping
+
+The New 3DS controls map naturally to the PSP gamepad layout, with bonus inputs for enhanced gameplay:
+
+| 3DS Input | PSP Button | In-Game Action |
+| :--- | :--- | :--- |
+| **Circle Pad** | Analog Stick | Character movement |
+| **C-Stick (New 3DS)** | D-Pad Left/Right | Free 3D Camera Rotation |
+| **D-Pad** | D-Pad | Menu navigation / Persona selection |
+| **A** | Circle (East) | Confirm / Interact (US/JP selectable) |
+| **B** | Cross (South) | Cancel / Back / Run |
+| **X** | Square (West) | Shortcut Menu / Open Mod Menu |
+| **Y** | Triangle (North) | Main Menu / Status / Persona |
+| **L** | L-Trigger | Camera reset / Turn left |
+| **R** | R-Trigger | Rush mode in battle / Turn right |
+| **ZL / ZR (New 3DS)** | Mapped to Shortcuts | Fast-forward dialogue / Auto-advance |
+| **Touch Screen** | Virtual buttons | Direct tap on dialogue choices & menu options |
+
+---
+
+## 8. Binary Size & Compiler Considerations
+
+### 8.1. Preventing Linker & Compiler Out-of-Memory
+A full PSP executable like Persona 3 Portable contains ~12,000 to 18,000 functions. Emitting all functions into a single giant C++ file causes GCC to crash with an Out-of-Memory (OOM) error.
+- **Solution:** As established in `PSPRecomp` and `Yakumo`, generated code is partitioned into discrete translation units (e.g., `unit_00.cpp`, `unit_01.cpp`, each covering 256 KiB of code).
+- **Optimization Flags for devkitARM GCC:**
+  `-O2 -mcpu=mpcore -mfloat-abi=hard -mfpu=vfpv2 -fno-exceptions -fno-rtti`
+  `-ffunction-sections -fdata-sections -Wl,--gc-sections` (strips unused symbols).
+- Link-Time Optimization (`-flto`) should be disabled initially to avoid compiler timeouts on large translation units.
+
+### 8.2. Measured: transfer-record diagnostics (PC host proxy, 2026-10-01)
+`-DP3P_AOT_TRANSFER_RECORDS=OFF` makes `psp_recomp --no-transfer-records` omit the `rt.record_transfer` call emitted at every branch/jump (860 in `generated_unit_0000.cpp` alone). Measured on the PC host (x86-64 GCC 16.1 `-O2`, i5-12400F, `-j10`, clean builds of the same tree), **not** on devkitARM:
+
+| | with records (default) | without |
+|---|---|---|
+| generated C++ (237 units) | 127.9 MB | 115.8 MB |
+| `p3p_aot` objects | 106.4 MB | 96.5 MB |
+| `p3p_pc_bootstrap.exe` text | 81.54 MB | 73.68 MB (−9.6%) |
+| clean build wall time | 642 s | 583 s (−9%) |
+| 20M dispatches to the title screen (2 runs each) | 43.6 / 44.2 s | 36.2 / 36.4 s (−17%) |
+
+Behaviour is unchanged: identical 3,863 frame hashes, byte-identical WAV, same stop PC. Without records the frontier tooling has no transfer trace (thread-entry provenance, blocker classification), so the default stays ON for PC development. [VERIFIED] on PC; the ARM11 effect is [UNVERIFIED].
+
+### 8.4. Measured: where PC time goes (2026-10-01)
+`p3p_pc_bootstrap --profile`, 20M dispatches (boot, logos, movie, title, main menu; 146 s virtual), i5-12400F, GCC 16.1 `-O2`: wall 46.4 s; HLE calls 32.7 s (70.4 %, 6,125,098 calls — includes GE list execution and software rasterization started from `sceGeListEnQueue`, and the post-call scheduler hook); software rendering 17.4 s (37.6 %, 15,411 draws/transfers, nested in the HLE figure); interpreter 0.000 s (13 entries, 12-16 distinct PCs over whole first-day runs, a few thousand instructions); AOT code plus dispatch ≈ 30 %. For the 3DS this points at GE work (PICA200 instead of software rasterization) and HLE/scheduler overhead before AOT code size. [VERIFIED] on PC only; not measured on ARM11.
+
+### 8.3. First New 3DS build: boots in Azahar (2026-10-01)
+`platform/3ds/` builds `p3p3ds.3dsx` with devkitARM (GCC 16.1, libctru) through devkitPro's CMake toolchain, which must run from devkitPro's msys2 shell (README, "Build for New 3DS"). The game runs on the top screen (PSP framebuffer scaled 480x272 -> 400x240, nearest, by the CPU) and the bottom screen shows authorship and live debug data (status, fps, speed, guest/wall time, vblank, input, memory, stop reason), also written to `sdmc:/p3p3ds/report.txt`. The ISO is read from `sdmc:/p3p3ds/*.iso`; the decrypted EBOOT the code was generated from is embedded in romfs, so the `.3dsx` contains game code and is for personal testing only. Software rendering, no audio.
+
+Measured in Azahar 2126.1.2 (New 3DS mode) — an emulator, so the speed says nothing about hardware:
+- [VERIFIED] A `.3dsx` gets an APPLICATION region of 98,304 KiB there; with a 4 MiB linear heap the normal heap is 79,456 KiB.
+- [VERIFIED] Three allocation failures, fixed in this order: libctru's default heap split caps the normal heap at 24 MiB (`3ds/libctru/libctru/source/system/allocateHeaps.c`, `HEAP_SPLIT_SIZE_CAP`), too small for the 32 MiB guest RAM -> `__ctru_linear_heap_size` = 4 MiB; with 77.4 MB of code the 47 MiB heap could not hold the function registry -> code size cut (section 8.5); a function registered far from the EBOOT during the run grew both direct dispatch tables by 24,117,248 bytes (`Runtime::register_function`, found with a caller-recording `operator new` + `addr2line`) -> `PSPRECOMP_DIRECT_WINDOW_MAX` = 4 MiB (entries outside stay in the hash map).
+- [VERIFIED] After that the game runs: 314 vblanks (5.2 s guest) in 111.9 s wall, about 5 % of real time, no stop. What the top screen showed was not checked.
+- [VERIFIED] Where the time goes (report `time` lines; HLE includes GE rendering and presentation, which runs inside the vblank-wait HLE call), logos, ~145 s wall each: first `present` (CPU scale/convert through checked guest-memory reads) 20 %, software rendering 74 %, everything else including the game's own AOT code ~6 %. Presenting once per vblank instead of once per vblank wait (5,808 calls for 1,854 vblanks before) and reading the framebuffer straight from guest VRAM: `present` 2 %, rendering 91 %, speed 5 % -> 6 %. The next speedup has to come from rendering on the PICA200 (citro3d) instead of the CPU. The top screen of the last build was not looked at after the `present` change.
+- [UNVERIFIED] Hardware: the memory a `.3dsx` gets under the Homebrew Launcher, and speed on a New 2DS XL. Azahar reported 126,976 KiB in use against the 98,304 KiB region, so it may not enforce the limit the console does. A `.cia` can request a larger memory mode in its exheader; no `makerom` is installed yet.
+
+### 8.5. Measured: ARM code size levers (2026-10-01)
+Largest generated unit (`generated_unit_0049.cpp`), devkitARM GCC 16.1, `-march=armv6k -mtune=mpcore`, ARM `.text` bytes (compile times measured with six compiles in parallel, so only roughly comparable):
+
+| Flags / runtime variant | `.text` | compile |
+|---|---|---|
+| `-O2` (first build) | 693,253 | 58 s alone |
+| `-O1` | 786,191 | 12 s alone |
+| `-Os` | 636,086 | 26 s |
+| `-Os` + `PSPRECOMP_AOT_PRODUCTION_FASTPATHS` | 552,391 | 24 s |
+| + `PSPRECOMP_NO_FRONTIER_DIAGNOSTICS` (drops `if (rt.frontier_diagnostics) rt.diagnostic_pc = ...` before every memory access) | 530,381 | 24 s |
+| + `PSPRECOMP_CHAIN_NOINLINE` (`invoke_chained_direct` out of line instead of force-inlined at each cross-unit call) | **309,801** | 12 s |
+| same at `-O2` | 363,698 | 19 s |
+
+The 3DS build uses the last `-Os` row. Whole program: ELF `.text` 77,420,288 -> 44,413,060 bytes, `.3dsx` 83.4 -> 50.4 MB, clean build including code generation 2,542 s -> 527 s (`-j10`, i5-12400F). The x86 host build is unchanged (none of these macros is defined there). [VERIFIED] sizes; the run-time cost of the out-of-line chain on ARM11 is [UNVERIFIED] (one extra call per cross-unit transfer).
+
+Whole-program compile of the 237 units (devkitARM GCC 16.1, `-j10`, i5-12400F, objects only): `-Os` 327 s / 47.19 MB; `-Os -fno-gcse -fno-schedule-insns -fno-schedule-insns2` **239 s (-27 %)** / 47.57 MB (+0.8 %); the same with 8 KiB units (474 files) 288 s / 49.29 MB, so the 16 KiB layout stays. Peak compiler working set on the largest unit: 383 MiB. The faster flags are now the default for `P3P_AOT_OPT` and the P3P3DS Builder. [VERIFIED] sizes and times; run-time speed of the code built without GCSE/scheduling is [UNVERIFIED] on hardware.
+
+### 8.6. P3P3DS Builder (2026-10-02)
+`platform/pc/builder/`: a Windows wizard (`P3P3DS-Builder.exe`, Win32, statically linked, system DLLs only) that turns the user's ULUS-10512 ISO into `p3p3ds.3dsx` without CMake, msys2 or Python: EBOOT decryption in C++ (`psp_eboot.cpp`, tested against the reference SHA-256 by `tests/test_psp_eboot.cpp`), the bundled `psp_recomp.exe`, the user's devkitARM for the 237 units (largest first, jobs = min(cores, (free RAM - 1.5 GiB) / 450 MiB), below-normal priority, a Windows job object so compilers die with the builder), and a link against prebuilt runtime objects (`main.o`, `gpu_renderer.o`, the shader, `libp3p3ds_core.a`, `libpsprecomp_runtime.a`, debug info stripped). Generated code and objects are cached in `work/`, so an interrupted build resumes. `platform/pc/builder/make_release.py` assembles the 9.6 MB package (2.3 MB zip). Measured clean builds from the package: 263 s with 12 jobs, 295 s with 7; the resulting `.3dsx` reaches the title screen in Azahar. The same pipeline also builds as a Linux console program (`posix_spawn` instead of `CreateProcessW`, `MemAvailable` from `/proc/meminfo` for the job count, no job object: children share the builder's process group); a full Linux build with the real devkitPro is `[UNVERIFIED]`.
+
+## 9. Feasibility: higher resolution / better graphics as a 3DS mod (2026-10-01)
+
+Measured inputs:
+- **Screens** (`3ds/libctru/libctru/include/3ds/services/gspgpu.h`, `gfx.h`): top 400x240 (240x400 framebuffer), "wide" 800x240 with non-square pixels, mutually exclusive with stereo 3D and not on Old 2DS; bottom 320x240. The PSP's 480x272 is *larger* than the top screen: the base port must already scale down (x0.833 / x0.882, or 800x240 wide with vertical x0.882). `[VERIFIED]`
+- **Memory**: VRAM 6 MiB (`os.h` `OS_VRAM_SIZE`), New 3DS QTM 4 MiB (`OS_QTMRAM_SIZE`). Application heap sizes per memory mode are not defined in libctru headers: `[UNVERIFIED]`.
+- **Textures** (`gpu/enums.h`, citro3d `texture.c:35`): no paletted formats, sizes 8..1024. P3P's textured draws are CLUT4/CLUT8 (794,259 of 829,705 on the first day), so every 3DS renderer converts palettes at upload regardless of mods. `[VERIFIED]`
+- **What P3P draws** (GE census, `ge_feature_summary`, first-day script, 858 s virtual): 2,018,478 draws; 2,005,794 (99.4 %) in through mode (pre-positioned 2D: pre-rendered backgrounds, portraits, sprites, UI); 12,684 transformed 3D draws, all lit; no skinning, morphing, fog, stencil or texgen; 794,766 textured draws request linear filtering, 695,668 mipmap filtering; 34,709 line draws. `[VERIFIED]` for this stretch; Tartarus/battles not yet measured.
+- **Cost on PC**: software rendering is 73 % of wall time in that run (408.8 s of 559.8 s, `--profile`). On 3DS the PICA200 does rasterization; translation, palette conversion and upload remain CPU work. `[VERIFIED]` PC only.
+
+Assessment:
+1. **"Higher internal resolution" adds little.** Almost everything is 2D art authored at 480x272; rendering it at a higher resolution does not add detail, and the output screen is smaller than the PSP's. The only gain is sharper scaling/edges of the few 3D draws and text, possible as supersampling (render 2x, filter down) at the cost of VRAM (a 960x544 RGBA8 + D24S8 target is about 4 MiB of the 6 MiB) and fill rate. Low value, moderate cost. `[INFERRED]`
+2. **Texture replacement is the real "better graphics" mod.** Replace textures by content hash with higher-resolution art (backgrounds, portraits, UI, fonts), loaded from the mod directory like other mod assets. Limits: 1024x1024 per texture, 6 MiB VRAM / FCRAM budget, ETC1/ETC1A4 compression for large art, non-paletted storage. Needs: a texture cache with hashing in the 3DS GE backend (needed anyway for palette conversion), a replacement lookup, and art at 2x scale of 400x240-relevant content. Engineering effort moderate; art effort large. `[INFERRED]`
+3. **Better use of the 3DS screens** (layout mods: 800x240 wide UI, moving UI elements to the bottom screen) is possible only where the game's 2D layers can be separated per draw; the through-mode census makes per-draw routing technically feasible but each screen needs mapping work. `[UNVERIFIED]`
+4. **Prerequisite for all of it:** the citro3d backend of the GE renderer interface (`core/include/p3p3ds/ge/renderer.hpp`) and devkitARM to measure real cost on hardware.

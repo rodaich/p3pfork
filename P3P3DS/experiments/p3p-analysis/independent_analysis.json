@@ -1,0 +1,1943 @@
+{
+  "elf": {
+    "type": 65440,
+    "is_psp_prx": true,
+    "machine": 8,
+    "entry_relative": "0x00000108",
+    "entry_runtime": "0x08804108",
+    "segments_count": 3,
+    "sections_count": 54,
+    "executable_sections": [
+      ".init",
+      ".text",
+      ".fini",
+      ".sceStub.text"
+    ]
+  },
+  "module": {
+    "name": "p3p",
+    "attributes": 0,
+    "version": "1.1",
+    "address": "0x08B80398",
+    "gp": "0x08C42A50",
+    "export_top": "0x08B801C4",
+    "export_end": "0x08B801D4",
+    "stub_top": "0x08B801DC",
+    "stub_end": "0x08B80394"
+  },
+  "segments": [
+    {
+      "index": 0,
+      "type": 1,
+      "type_hex": "0x00000001",
+      "offset": 160,
+      "vaddr_relative": "0x00000000",
+      "vaddr_runtime": "0x08804000",
+      "filesz": 3873012,
+      "memsz": 3873012,
+      "flags": 7,
+      "flags_desc": "RWX",
+      "align": 16
+    },
+    {
+      "index": 1,
+      "type": 1,
+      "type_hex": "0x00000001",
+      "offset": 3873280,
+      "vaddr_relative": "0x003B1900",
+      "vaddr_runtime": "0x08BB5900",
+      "filesz": 545108,
+      "memsz": 3192444,
+      "flags": 6,
+      "flags_desc": "RW-",
+      "align": 128
+    },
+    {
+      "index": 2,
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "offset": 4418400,
+      "vaddr_relative": "0x00000000",
+      "vaddr_runtime": "0x08804000",
+      "filesz": 1428104,
+      "memsz": 0,
+      "flags": 0,
+      "flags_desc": "---",
+      "align": 16
+    }
+  ],
+  "sections": [
+    {
+      "index": 0,
+      "name": "",
+      "type": 0,
+      "type_hex": "0x00000000",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 0,
+      "size": 0,
+      "link": 0,
+      "info": 0,
+      "addralign": 0,
+      "entsize": 0
+    },
+    {
+      "index": 1,
+      "name": ".init",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 6,
+      "is_executable": true,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 160,
+      "size": 36,
+      "link": 0,
+      "info": 0,
+      "addralign": 1,
+      "entsize": 0
+    },
+    {
+      "index": 2,
+      "name": ".rel.init",
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 4418400,
+      "size": 16,
+      "link": 0,
+      "info": 1,
+      "addralign": 4,
+      "entsize": 8
+    },
+    {
+      "index": 3,
+      "name": ".text",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 6,
+      "is_executable": true,
+      "addr": "0x00000024",
+      "runtime_addr": "0x08804024",
+      "offset": 196,
+      "size": 3652236,
+      "link": 0,
+      "info": 0,
+      "addralign": 4,
+      "entsize": 0
+    },
+    {
+      "index": 4,
+      "name": ".rel.text",
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 4418416,
+      "size": 1311504,
+      "link": 0,
+      "info": 3,
+      "addralign": 4,
+      "entsize": 8
+    },
+    {
+      "index": 5,
+      "name": ".fini",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 6,
+      "is_executable": true,
+      "addr": "0x0037BAB0",
+      "runtime_addr": "0x08B7FAB0",
+      "offset": 3652432,
+      "size": 28,
+      "link": 0,
+      "info": 0,
+      "addralign": 1,
+      "entsize": 0
+    },
+    {
+      "index": 6,
+      "name": ".rel.fini",
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5729920,
+      "size": 8,
+      "link": 0,
+      "info": 5,
+      "addralign": 4,
+      "entsize": 8
+    },
+    {
+      "index": 7,
+      "name": ".sceStub.text",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 6,
+      "is_executable": true,
+      "addr": "0x0037BACC",
+      "runtime_addr": "0x08B7FACC",
+      "offset": 3652460,
+      "size": 1768,
+      "link": 0,
+      "info": 0,
+      "addralign": 4,
+      "entsize": 0
+    },
+    {
+      "index": 8,
+      "name": ".lib.ent.top",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 2,
+      "is_executable": false,
+      "addr": "0x0037C1C0",
+      "runtime_addr": "0x08B801C0",
+      "offset": 3654240,
+      "size": 4,
+      "link": 0,
+      "info": 0,
+      "addralign": 4,
+      "entsize": 0
+    },
+    {
+      "index": 9,
+      "name": ".lib.ent",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 2,
+      "is_executable": false,
+      "addr": "0x0037C1C4",
+      "runtime_addr": "0x08B801C4",
+      "offset": 3654244,
+      "size": 16,
+      "link": 0,
+      "info": 0,
+      "addralign": 4,
+      "entsize": 0
+    },
+    {
+      "index": 10,
+      "name": ".rel.lib.ent",
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5729928,
+      "size": 8,
+      "link": 0,
+      "info": 9,
+      "addralign": 4,
+      "entsize": 8
+    },
+    {
+      "index": 11,
+      "name": ".lib.ent.btm",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 2,
+      "is_executable": false,
+      "addr": "0x0037C1D4",
+      "runtime_addr": "0x08B801D4",
+      "offset": 3654260,
+      "size": 4,
+      "link": 0,
+      "info": 0,
+      "addralign": 4,
+      "entsize": 0
+    },
+    {
+      "index": 12,
+      "name": ".lib.stub.top",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 2,
+      "is_executable": false,
+      "addr": "0x0037C1D8",
+      "runtime_addr": "0x08B801D8",
+      "offset": 3654264,
+      "size": 4,
+      "link": 0,
+      "info": 0,
+      "addralign": 4,
+      "entsize": 0
+    },
+    {
+      "index": 13,
+      "name": ".lib.stub",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 2,
+      "is_executable": false,
+      "addr": "0x0037C1DC",
+      "runtime_addr": "0x08B801DC",
+      "offset": 3654268,
+      "size": 440,
+      "link": 0,
+      "info": 0,
+      "addralign": 4,
+      "entsize": 0
+    },
+    {
+      "index": 14,
+      "name": ".rel.lib.stub",
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5729936,
+      "size": 528,
+      "link": 0,
+      "info": 13,
+      "addralign": 4,
+      "entsize": 8
+    },
+    {
+      "index": 15,
+      "name": ".lib.stub.btm",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 2,
+      "is_executable": false,
+      "addr": "0x0037C394",
+      "runtime_addr": "0x08B80394",
+      "offset": 3654708,
+      "size": 4,
+      "link": 0,
+      "info": 0,
+      "addralign": 4,
+      "entsize": 0
+    },
+    {
+      "index": 16,
+      "name": ".rodata.sceModuleInfo",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 2,
+      "is_executable": false,
+      "addr": "0x0037C398",
+      "runtime_addr": "0x08B80398",
+      "offset": 3654712,
+      "size": 52,
+      "link": 0,
+      "info": 0,
+      "addralign": 4,
+      "entsize": 0
+    },
+    {
+      "index": 17,
+      "name": ".rel.rodata.sceModuleInfo",
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5730464,
+      "size": 40,
+      "link": 0,
+      "info": 16,
+      "addralign": 4,
+      "entsize": 8
+    },
+    {
+      "index": 18,
+      "name": ".rodata.sceResident",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 2,
+      "is_executable": false,
+      "addr": "0x0037C3CC",
+      "runtime_addr": "0x08B803CC",
+      "offset": 3654764,
+      "size": 448,
+      "link": 0,
+      "info": 0,
+      "addralign": 4,
+      "entsize": 0
+    },
+    {
+      "index": 19,
+      "name": ".rel.rodata.sceResident",
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5730504,
+      "size": 48,
+      "link": 0,
+      "info": 18,
+      "addralign": 4,
+      "entsize": 8
+    },
+    {
+      "index": 20,
+      "name": ".rodata.sceNid",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 2,
+      "is_executable": false,
+      "addr": "0x0037C58C",
+      "runtime_addr": "0x08B8058C",
+      "offset": 3655212,
+      "size": 884,
+      "link": 0,
+      "info": 0,
+      "addralign": 4,
+      "entsize": 0
+    },
+    {
+      "index": 21,
+      "name": ".ctors",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 3,
+      "is_executable": false,
+      "addr": "0x0037C900",
+      "runtime_addr": "0x08B80900",
+      "offset": 3656096,
+      "size": 8,
+      "link": 0,
+      "info": 0,
+      "addralign": 4,
+      "entsize": 0
+    },
+    {
+      "index": 22,
+      "name": ".dtors",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 3,
+      "is_executable": false,
+      "addr": "0x0037C908",
+      "runtime_addr": "0x08B80908",
+      "offset": 3656104,
+      "size": 8,
+      "link": 0,
+      "info": 0,
+      "addralign": 4,
+      "entsize": 0
+    },
+    {
+      "index": 23,
+      "name": ".jcr",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 3,
+      "is_executable": false,
+      "addr": "0x0037C910",
+      "runtime_addr": "0x08B80910",
+      "offset": 3656112,
+      "size": 4,
+      "link": 0,
+      "info": 0,
+      "addralign": 4,
+      "entsize": 0
+    },
+    {
+      "index": 24,
+      "name": ".eh_frame",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 2,
+      "is_executable": false,
+      "addr": "0x0037C914",
+      "runtime_addr": "0x08B80914",
+      "offset": 3656116,
+      "size": 120,
+      "link": 0,
+      "info": 0,
+      "addralign": 4,
+      "entsize": 0
+    },
+    {
+      "index": 25,
+      "name": ".rel.eh_frame",
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5730552,
+      "size": 24,
+      "link": 0,
+      "info": 24,
+      "addralign": 4,
+      "entsize": 8
+    },
+    {
+      "index": 26,
+      "name": ".rodata",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 50,
+      "is_executable": false,
+      "addr": "0x0037C990",
+      "runtime_addr": "0x08B80990",
+      "offset": 3656240,
+      "size": 206636,
+      "link": 0,
+      "info": 0,
+      "addralign": 16,
+      "entsize": 0
+    },
+    {
+      "index": 27,
+      "name": ".rel.rodata",
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5730576,
+      "size": 48832,
+      "link": 0,
+      "info": 26,
+      "addralign": 4,
+      "entsize": 8
+    },
+    {
+      "index": 28,
+      "name": ".rodata.0001",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 50,
+      "is_executable": false,
+      "addr": "0x003AF0C0",
+      "runtime_addr": "0x08BB30C0",
+      "offset": 3862880,
+      "size": 3372,
+      "link": 0,
+      "info": 0,
+      "addralign": 8,
+      "entsize": 0
+    },
+    {
+      "index": 29,
+      "name": ".rodata.0002",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 50,
+      "is_executable": false,
+      "addr": "0x003AFDF0",
+      "runtime_addr": "0x08BB3DF0",
+      "offset": 3866256,
+      "size": 216,
+      "link": 0,
+      "info": 0,
+      "addralign": 16,
+      "entsize": 0
+    },
+    {
+      "index": 30,
+      "name": ".rodata.0003",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 50,
+      "is_executable": false,
+      "addr": "0x003AFED0",
+      "runtime_addr": "0x08BB3ED0",
+      "offset": 3866480,
+      "size": 180,
+      "link": 0,
+      "info": 0,
+      "addralign": 16,
+      "entsize": 0
+    },
+    {
+      "index": 31,
+      "name": ".rodata.0004",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 50,
+      "is_executable": false,
+      "addr": "0x003AFF90",
+      "runtime_addr": "0x08BB3F90",
+      "offset": 3866672,
+      "size": 1188,
+      "link": 0,
+      "info": 0,
+      "addralign": 16,
+      "entsize": 0
+    },
+    {
+      "index": 32,
+      "name": ".rodata.0005",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 50,
+      "is_executable": false,
+      "addr": "0x003B0440",
+      "runtime_addr": "0x08BB4440",
+      "offset": 3867872,
+      "size": 2508,
+      "link": 0,
+      "info": 0,
+      "addralign": 16,
+      "entsize": 0
+    },
+    {
+      "index": 33,
+      "name": ".rodata.0006",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 50,
+      "is_executable": false,
+      "addr": "0x003B0E10",
+      "runtime_addr": "0x08BB4E10",
+      "offset": 3870384,
+      "size": 2308,
+      "link": 0,
+      "info": 0,
+      "addralign": 8,
+      "entsize": 0
+    },
+    {
+      "index": 34,
+      "name": ".rodata.0007",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 50,
+      "is_executable": false,
+      "addr": "0x003B1718",
+      "runtime_addr": "0x08BB5718",
+      "offset": 3872696,
+      "size": 476,
+      "link": 0,
+      "info": 0,
+      "addralign": 8,
+      "entsize": 0
+    },
+    {
+      "index": 35,
+      "name": ".rel.rodata.0001",
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5779408,
+      "size": 1768,
+      "link": 0,
+      "info": 28,
+      "addralign": 4,
+      "entsize": 8
+    },
+    {
+      "index": 36,
+      "name": ".rel.rodata.0002",
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5781176,
+      "size": 80,
+      "link": 0,
+      "info": 29,
+      "addralign": 4,
+      "entsize": 8
+    },
+    {
+      "index": 37,
+      "name": ".rel.rodata.0003",
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5781256,
+      "size": 320,
+      "link": 0,
+      "info": 30,
+      "addralign": 4,
+      "entsize": 8
+    },
+    {
+      "index": 38,
+      "name": ".rel.rodata.0004",
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5781576,
+      "size": 288,
+      "link": 0,
+      "info": 31,
+      "addralign": 4,
+      "entsize": 8
+    },
+    {
+      "index": 39,
+      "name": ".rel.rodata.0005",
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5781864,
+      "size": 312,
+      "link": 0,
+      "info": 32,
+      "addralign": 4,
+      "entsize": 8
+    },
+    {
+      "index": 40,
+      "name": ".rel.rodata.0006",
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5782176,
+      "size": 2944,
+      "link": 0,
+      "info": 33,
+      "addralign": 4,
+      "entsize": 8
+    },
+    {
+      "index": 41,
+      "name": ".rel.rodata.0007",
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5785120,
+      "size": 368,
+      "link": 0,
+      "info": 34,
+      "addralign": 4,
+      "entsize": 8
+    },
+    {
+      "index": 42,
+      "name": ".data",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 3,
+      "is_executable": false,
+      "addr": "0x003B1900",
+      "runtime_addr": "0x08BB5900",
+      "offset": 3873280,
+      "size": 543148,
+      "link": 0,
+      "info": 0,
+      "addralign": 16,
+      "entsize": 0
+    },
+    {
+      "index": 43,
+      "name": ".rel.data",
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5785488,
+      "size": 58928,
+      "link": 0,
+      "info": 42,
+      "addralign": 4,
+      "entsize": 8
+    },
+    {
+      "index": 44,
+      "name": ".data.0001",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 3,
+      "is_executable": false,
+      "addr": "0x004362B0",
+      "runtime_addr": "0x08C3A2B0",
+      "offset": 4416432,
+      "size": 1956,
+      "link": 0,
+      "info": 0,
+      "addralign": 8,
+      "entsize": 0
+    },
+    {
+      "index": 45,
+      "name": ".rel.data.0001",
+      "type": 1879048352,
+      "type_hex": "0x700000A0",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5844416,
+      "size": 2088,
+      "link": 0,
+      "info": 44,
+      "addralign": 4,
+      "entsize": 8
+    },
+    {
+      "index": 46,
+      "name": ".sbss",
+      "type": 8,
+      "type_hex": "0x00000008",
+      "flags": 3,
+      "is_executable": false,
+      "addr": "0x00436A60",
+      "runtime_addr": "0x08C3AA60",
+      "offset": 4418388,
+      "size": 0,
+      "link": 0,
+      "info": 0,
+      "addralign": 4,
+      "entsize": 0
+    },
+    {
+      "index": 47,
+      "name": ".bss",
+      "type": 8,
+      "type_hex": "0x00000008",
+      "flags": 3,
+      "is_executable": false,
+      "addr": "0x00436A80",
+      "runtime_addr": "0x08C3AA80",
+      "offset": 4418388,
+      "size": 1885672,
+      "link": 0,
+      "info": 0,
+      "addralign": 64,
+      "entsize": 0
+    },
+    {
+      "index": 48,
+      "name": ".bss.0001",
+      "type": 8,
+      "type_hex": "0x00000008",
+      "flags": 3,
+      "is_executable": false,
+      "addr": "0x00603070",
+      "runtime_addr": "0x08E07070",
+      "offset": 4418388,
+      "size": 136,
+      "link": 0,
+      "info": 0,
+      "addralign": 16,
+      "entsize": 0
+    },
+    {
+      "index": 49,
+      "name": ".bss.0002",
+      "type": 8,
+      "type_hex": "0x00000008",
+      "flags": 3,
+      "is_executable": false,
+      "addr": "0x00603100",
+      "runtime_addr": "0x08E07100",
+      "offset": 4418388,
+      "size": 40748,
+      "link": 0,
+      "info": 0,
+      "addralign": 16,
+      "entsize": 0
+    },
+    {
+      "index": 50,
+      "name": ".bss.0003",
+      "type": 8,
+      "type_hex": "0x00000008",
+      "flags": 3,
+      "is_executable": false,
+      "addr": "0x0060D080",
+      "runtime_addr": "0x08E11080",
+      "offset": 4418388,
+      "size": 720636,
+      "link": 0,
+      "info": 0,
+      "addralign": 128,
+      "entsize": 0
+    },
+    {
+      "index": 51,
+      "name": ".comment",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5846504,
+      "size": 138,
+      "link": 0,
+      "info": 0,
+      "addralign": 1,
+      "entsize": 0
+    },
+    {
+      "index": 52,
+      "name": ".shstrtab",
+      "type": 3,
+      "type_hex": "0x00000003",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5846642,
+      "size": 666,
+      "link": 0,
+      "info": 0,
+      "addralign": 1,
+      "entsize": 0
+    },
+    {
+      "index": 53,
+      "name": ".gcc_compiled_long32",
+      "type": 1,
+      "type_hex": "0x00000001",
+      "flags": 0,
+      "is_executable": false,
+      "addr": "0x00000000",
+      "runtime_addr": "0x08804000",
+      "offset": 5849468,
+      "size": 0,
+      "link": 0,
+      "info": 0,
+      "addralign": 1,
+      "entsize": 0
+    }
+  ],
+  "relocations": {
+    "total": 178513,
+    "types": {
+      "R_MIPS_26": 81398,
+      "R_MIPS_HI16": 37395,
+      "R_MIPS_LO16": 45148,
+      "R_MIPS_32": 14572
+    }
+  },
+  "imports": {
+    "total_stubs": 221,
+    "library_counts": {
+      "sceAudio": 12,
+      "sceSasCore": 27,
+      "sceLibFont": 12,
+      "sceDisplay": 8,
+      "sceGe_user": 12,
+      "sceCtrl": 3,
+      "IoFileMgrForUser": 20,
+      "Kernel_Library": 7,
+      "LoadExecForUser": 2,
+      "ModuleMgrForUser": 7,
+      "SysMemUserForUser": 6,
+      "ThreadManForUser": 38,
+      "UtilsForUser": 7,
+      "sceSuspendForUser": 1,
+      "sceMpeg": 25,
+      "sceUmdUser": 9,
+      "sceDmac": 1,
+      "scePower": 3,
+      "sceUtility": 10,
+      "sceImpose": 1,
+      "scesupPreAcc": 7,
+      "StdioForUser": 3
+    },
+    "details": {
+      "sceAudio": [
+        {
+          "nid": "0x01562BA3",
+          "stub_address": "0x08B7FD9C"
+        },
+        {
+          "nid": "0x2D53F36E",
+          "stub_address": "0x08B7FDA4"
+        },
+        {
+          "nid": "0x43196845",
+          "stub_address": "0x08B7FDAC"
+        },
+        {
+          "nid": "0x136CAF51",
+          "stub_address": "0x08B7FDB4"
+        },
+        {
+          "nid": "0x13F592BC",
+          "stub_address": "0x08B7FDBC"
+        },
+        {
+          "nid": "0x5EC81C55",
+          "stub_address": "0x08B7FDC4"
+        },
+        {
+          "nid": "0x6FC46853",
+          "stub_address": "0x08B7FDCC"
+        },
+        {
+          "nid": "0x95FD0C2D",
+          "stub_address": "0x08B7FDD4"
+        },
+        {
+          "nid": "0xB011922F",
+          "stub_address": "0x08B7FDDC"
+        },
+        {
+          "nid": "0xB7E1D8E7",
+          "stub_address": "0x08B7FDE4"
+        },
+        {
+          "nid": "0xCB2E439E",
+          "stub_address": "0x08B7FDEC"
+        },
+        {
+          "nid": "0xE2D56B2D",
+          "stub_address": "0x08B7FDF4"
+        }
+      ],
+      "sceSasCore": [
+        {
+          "nid": "0x019B25EB",
+          "stub_address": "0x08B80004"
+        },
+        {
+          "nid": "0x07F58C24",
+          "stub_address": "0x08B8000C"
+        },
+        {
+          "nid": "0x267A6DD2",
+          "stub_address": "0x08B80014"
+        },
+        {
+          "nid": "0x2C8E6AB3",
+          "stub_address": "0x08B8001C"
+        },
+        {
+          "nid": "0x33D4AB37",
+          "stub_address": "0x08B80024"
+        },
+        {
+          "nid": "0x42778A9F",
+          "stub_address": "0x08B8002C"
+        },
+        {
+          "nid": "0x440CA7D8",
+          "stub_address": "0x08B80034"
+        },
+        {
+          "nid": "0x50A14DFC",
+          "stub_address": "0x08B8003C"
+        },
+        {
+          "nid": "0x5F9529F6",
+          "stub_address": "0x08B80044"
+        },
+        {
+          "nid": "0x68A46B95",
+          "stub_address": "0x08B8004C"
+        },
+        {
+          "nid": "0x74AE582A",
+          "stub_address": "0x08B80054"
+        },
+        {
+          "nid": "0x76F01ACA",
+          "stub_address": "0x08B8005C"
+        },
+        {
+          "nid": "0x787D04D5",
+          "stub_address": "0x08B80064"
+        },
+        {
+          "nid": "0x99944089",
+          "stub_address": "0x08B8006C"
+        },
+        {
+          "nid": "0x9EC3676A",
+          "stub_address": "0x08B80074"
+        },
+        {
+          "nid": "0xA0CF2FA4",
+          "stub_address": "0x08B8007C"
+        },
+        {
+          "nid": "0xA3589D81",
+          "stub_address": "0x08B80084"
+        },
+        {
+          "nid": "0xAD84D37F",
+          "stub_address": "0x08B8008C"
+        },
+        {
+          "nid": "0xB7660A23",
+          "stub_address": "0x08B80094"
+        },
+        {
+          "nid": "0xBD11B7C2",
+          "stub_address": "0x08B8009C"
+        },
+        {
+          "nid": "0xCBCD4F79",
+          "stub_address": "0x08B800A4"
+        },
+        {
+          "nid": "0xD1E0A01E",
+          "stub_address": "0x08B800AC"
+        },
+        {
+          "nid": "0xD5A229C9",
+          "stub_address": "0x08B800B4"
+        },
+        {
+          "nid": "0xE175EF66",
+          "stub_address": "0x08B800BC"
+        },
+        {
+          "nid": "0xE1CD9561",
+          "stub_address": "0x08B800C4"
+        },
+        {
+          "nid": "0xE855BF76",
+          "stub_address": "0x08B800CC"
+        },
+        {
+          "nid": "0xF983B186",
+          "stub_address": "0x08B800D4"
+        }
+      ],
+      "sceLibFont": [
+        {
+          "nid": "0x099EF33C",
+          "stub_address": "0x08B7FEC4"
+        },
+        {
+          "nid": "0x0DA7535E",
+          "stub_address": "0x08B7FECC"
+        },
+        {
+          "nid": "0x27F6E642",
+          "stub_address": "0x08B7FED4"
+        },
+        {
+          "nid": "0x3AEA8CB6",
+          "stub_address": "0x08B7FEDC"
+        },
+        {
+          "nid": "0x574B6FBC",
+          "stub_address": "0x08B7FEE4"
+        },
+        {
+          "nid": "0x67F17ED7",
+          "stub_address": "0x08B7FEEC"
+        },
+        {
+          "nid": "0x74B21701",
+          "stub_address": "0x08B7FEF4"
+        },
+        {
+          "nid": "0x980F4895",
+          "stub_address": "0x08B7FEFC"
+        },
+        {
+          "nid": "0xA834319D",
+          "stub_address": "0x08B7FF04"
+        },
+        {
+          "nid": "0xBC75D85B",
+          "stub_address": "0x08B7FF0C"
+        },
+        {
+          "nid": "0xDCC80C2F",
+          "stub_address": "0x08B7FF14"
+        },
+        {
+          "nid": "0xF8F0752E",
+          "stub_address": "0x08B7FF1C"
+        }
+      ],
+      "sceDisplay": [
+        {
+          "nid": "0x0E20F177",
+          "stub_address": "0x08B7FE14"
+        },
+        {
+          "nid": "0x289D82FE",
+          "stub_address": "0x08B7FE1C"
+        },
+        {
+          "nid": "0x46F186C3",
+          "stub_address": "0x08B7FE24"
+        },
+        {
+          "nid": "0x77ED8B3A",
+          "stub_address": "0x08B7FE2C"
+        },
+        {
+          "nid": "0x984C27E7",
+          "stub_address": "0x08B7FE34"
+        },
+        {
+          "nid": "0x9C6EAAD7",
+          "stub_address": "0x08B7FE3C"
+        },
+        {
+          "nid": "0xDBA6C4C4",
+          "stub_address": "0x08B7FE44"
+        },
+        {
+          "nid": "0xEEDA2E54",
+          "stub_address": "0x08B7FE4C"
+        }
+      ],
+      "sceGe_user": [
+        {
+          "nid": "0x03444EB4",
+          "stub_address": "0x08B7FE5C"
+        },
+        {
+          "nid": "0x05DB22CE",
+          "stub_address": "0x08B7FE64"
+        },
+        {
+          "nid": "0x1C0D95A6",
+          "stub_address": "0x08B7FE6C"
+        },
+        {
+          "nid": "0x1F6752AD",
+          "stub_address": "0x08B7FE74"
+        },
+        {
+          "nid": "0x4C06E472",
+          "stub_address": "0x08B7FE7C"
+        },
+        {
+          "nid": "0xA4FC06A4",
+          "stub_address": "0x08B7FE84"
+        },
+        {
+          "nid": "0xAB49E76A",
+          "stub_address": "0x08B7FE8C"
+        },
+        {
+          "nid": "0xB287BD61",
+          "stub_address": "0x08B7FE94"
+        },
+        {
+          "nid": "0xB448EC0D",
+          "stub_address": "0x08B7FE9C"
+        },
+        {
+          "nid": "0xDC93CFEF",
+          "stub_address": "0x08B7FEA4"
+        },
+        {
+          "nid": "0xE0D68148",
+          "stub_address": "0x08B7FEAC"
+        },
+        {
+          "nid": "0xE47E40E4",
+          "stub_address": "0x08B7FEB4"
+        }
+      ],
+      "sceCtrl": [
+        {
+          "nid": "0x1F4011E6",
+          "stub_address": "0x08B7FDFC"
+        },
+        {
+          "nid": "0x1F803938",
+          "stub_address": "0x08B7FE04"
+        },
+        {
+          "nid": "0xA7144800",
+          "stub_address": "0x08B7FE0C"
+        }
+      ],
+      "IoFileMgrForUser": [
+        {
+          "nid": "0x42EC03AC",
+          "stub_address": "0x08B7FACC"
+        },
+        {
+          "nid": "0x54F5FB11",
+          "stub_address": "0x08B7FAD4"
+        },
+        {
+          "nid": "0x6A638D83",
+          "stub_address": "0x08B7FADC"
+        },
+        {
+          "nid": "0x71B19E77",
+          "stub_address": "0x08B7FAE4"
+        },
+        {
+          "nid": "0x810C4BC3",
+          "stub_address": "0x08B7FAEC"
+        },
+        {
+          "nid": "0x89AA9906",
+          "stub_address": "0x08B7FAF4"
+        },
+        {
+          "nid": "0xA0B5A7C2",
+          "stub_address": "0x08B7FAFC"
+        },
+        {
+          "nid": "0xAB96437F",
+          "stub_address": "0x08B7FB04"
+        },
+        {
+          "nid": "0xACE946E8",
+          "stub_address": "0x08B7FB0C"
+        },
+        {
+          "nid": "0xB293727F",
+          "stub_address": "0x08B7FB14"
+        },
+        {
+          "nid": "0xB29DDF9C",
+          "stub_address": "0x08B7FB1C"
+        },
+        {
+          "nid": "0xE23EEC33",
+          "stub_address": "0x08B7FB24"
+        },
+        {
+          "nid": "0xE3EB004C",
+          "stub_address": "0x08B7FB2C"
+        },
+        {
+          "nid": "0xEB092469",
+          "stub_address": "0x08B7FB34"
+        },
+        {
+          "nid": "0xFF5940B6",
+          "stub_address": "0x08B7FB3C"
+        },
+        {
+          "nid": "0x109F50BC",
+          "stub_address": "0x08B7FB44"
+        },
+        {
+          "nid": "0x27EB27B8",
+          "stub_address": "0x08B7FB4C"
+        },
+        {
+          "nid": "0x3251EA56",
+          "stub_address": "0x08B7FB54"
+        },
+        {
+          "nid": "0x35DBD746",
+          "stub_address": "0x08B7FB5C"
+        },
+        {
+          "nid": "0x779103A0",
+          "stub_address": "0x08B7FB64"
+        }
+      ],
+      "Kernel_Library": [
+        {
+          "nid": "0x092968F4",
+          "stub_address": "0x08B7FB6C"
+        },
+        {
+          "nid": "0xA089ECA4",
+          "stub_address": "0x08B7FB74"
+        },
+        {
+          "nid": "0xBEA46419",
+          "stub_address": "0x08B7FB7C"
+        },
+        {
+          "nid": "0x15B6446B",
+          "stub_address": "0x08B7FB84"
+        },
+        {
+          "nid": "0x1839852A",
+          "stub_address": "0x08B7FB8C"
+        },
+        {
+          "nid": "0x293B45B8",
+          "stub_address": "0x08B7FB94"
+        },
+        {
+          "nid": "0x5F10D406",
+          "stub_address": "0x08B7FB9C"
+        }
+      ],
+      "LoadExecForUser": [
+        {
+          "nid": "0x05572A5F",
+          "stub_address": "0x08B7FBA4"
+        },
+        {
+          "nid": "0x4AC57943",
+          "stub_address": "0x08B7FBAC"
+        }
+      ],
+      "ModuleMgrForUser": [
+        {
+          "nid": "0x2E0911AA",
+          "stub_address": "0x08B7FBB4"
+        },
+        {
+          "nid": "0xD1FF982A",
+          "stub_address": "0x08B7FBBC"
+        },
+        {
+          "nid": "0xD8B73127",
+          "stub_address": "0x08B7FBC4"
+        },
+        {
+          "nid": "0x50F0C1EC",
+          "stub_address": "0x08B7FBCC"
+        },
+        {
+          "nid": "0x977DE386",
+          "stub_address": "0x08B7FBD4"
+        },
+        {
+          "nid": "0xF0A26395",
+          "stub_address": "0x08B7FBDC"
+        },
+        {
+          "nid": "0x8F2DF740",
+          "stub_address": "0x08B7FBE4"
+        }
+      ],
+      "SysMemUserForUser": [
+        {
+          "nid": "0xF77D77CB",
+          "stub_address": "0x08B7FC04"
+        },
+        {
+          "nid": "0x35669D4C",
+          "stub_address": "0x08B7FC0C"
+        },
+        {
+          "nid": "0x13A5ABEF",
+          "stub_address": "0x08B7FC14"
+        },
+        {
+          "nid": "0x237DBD4F",
+          "stub_address": "0x08B7FC1C"
+        },
+        {
+          "nid": "0x9D9A5BA1",
+          "stub_address": "0x08B7FC24"
+        },
+        {
+          "nid": "0xB6D61D02",
+          "stub_address": "0x08B7FC2C"
+        }
+      ],
+      "ThreadManForUser": [
+        {
+          "nid": "0xCEADEB47",
+          "stub_address": "0x08B7FC34"
+        },
+        {
+          "nid": "0xD59EAD2F",
+          "stub_address": "0x08B7FC3C"
+        },
+        {
+          "nid": "0xD6DA4BA1",
+          "stub_address": "0x08B7FC44"
+        },
+        {
+          "nid": "0x1FB15A32",
+          "stub_address": "0x08B7FC4C"
+        },
+        {
+          "nid": "0xE81CAF8F",
+          "stub_address": "0x08B7FC54"
+        },
+        {
+          "nid": "0xEA748E31",
+          "stub_address": "0x08B7FC5C"
+        },
+        {
+          "nid": "0xEDBA5844",
+          "stub_address": "0x08B7FC64"
+        },
+        {
+          "nid": "0xEF9E4C70",
+          "stub_address": "0x08B7FC6C"
+        },
+        {
+          "nid": "0xF475845D",
+          "stub_address": "0x08B7FC74"
+        },
+        {
+          "nid": "0xF8170FBE",
+          "stub_address": "0x08B7FC7C"
+        },
+        {
+          "nid": "0x278C0DF5",
+          "stub_address": "0x08B7FC84"
+        },
+        {
+          "nid": "0x28B6489C",
+          "stub_address": "0x08B7FC8C"
+        },
+        {
+          "nid": "0x349D6D6C",
+          "stub_address": "0x08B7FC94"
+        },
+        {
+          "nid": "0x369ED59D",
+          "stub_address": "0x08B7FC9C"
+        },
+        {
+          "nid": "0x3F53E640",
+          "stub_address": "0x08B7FCA4"
+        },
+        {
+          "nid": "0x402FCF22",
+          "stub_address": "0x08B7FCAC"
+        },
+        {
+          "nid": "0x446D8DE6",
+          "stub_address": "0x08B7FCB4"
+        },
+        {
+          "nid": "0x4E3A1105",
+          "stub_address": "0x08B7FCBC"
+        },
+        {
+          "nid": "0x55C20A00",
+          "stub_address": "0x08B7FCC4"
+        },
+        {
+          "nid": "0x58B1F937",
+          "stub_address": "0x08B7FCCC"
+        },
+        {
+          "nid": "0x60107536",
+          "stub_address": "0x08B7FCD4"
+        },
+        {
+          "nid": "0x68DA9E36",
+          "stub_address": "0x08B7FCDC"
+        },
+        {
+          "nid": "0x6B30100F",
+          "stub_address": "0x08B7FCE4"
+        },
+        {
+          "nid": "0x6D212BAC",
+          "stub_address": "0x08B7FCEC"
+        },
+        {
+          "nid": "0x71BC9871",
+          "stub_address": "0x08B7FCF4"
+        },
+        {
+          "nid": "0x75156E8F",
+          "stub_address": "0x08B7FCFC"
+        },
+        {
+          "nid": "0x812346E4",
+          "stub_address": "0x08B7FD04"
+        },
+        {
+          "nid": "0x17C1684E",
+          "stub_address": "0x08B7FD0C"
+        },
+        {
+          "nid": "0x94AA61EE",
+          "stub_address": "0x08B7FD14"
+        },
+        {
+          "nid": "0x9944F31F",
+          "stub_address": "0x08B7FD1C"
+        },
+        {
+          "nid": "0x9ACE131E",
+          "stub_address": "0x08B7FD24"
+        },
+        {
+          "nid": "0x9FA03CD3",
+          "stub_address": "0x08B7FD2C"
+        },
+        {
+          "nid": "0xAA73C935",
+          "stub_address": "0x08B7FD34"
+        },
+        {
+          "nid": "0x19CFF145",
+          "stub_address": "0x08B7FD3C"
+        },
+        {
+          "nid": "0xB011B11F",
+          "stub_address": "0x08B7FD44"
+        },
+        {
+          "nid": "0xB7D098C6",
+          "stub_address": "0x08B7FD4C"
+        },
+        {
+          "nid": "0x328C546A",
+          "stub_address": "0x08B7FD54"
+        },
+        {
+          "nid": "0x5BF4DD27",
+          "stub_address": "0x08B7FD5C"
+        }
+      ],
+      "UtilsForUser": [
+        {
+          "nid": "0x79D1C3FA",
+          "stub_address": "0x08B7FD64"
+        },
+        {
+          "nid": "0xB435DEC5",
+          "stub_address": "0x08B7FD6C"
+        },
+        {
+          "nid": "0x34B9FA9E",
+          "stub_address": "0x08B7FD74"
+        },
+        {
+          "nid": "0x3EE30821",
+          "stub_address": "0x08B7FD7C"
+        },
+        {
+          "nid": "0x71EC4271",
+          "stub_address": "0x08B7FD84"
+        },
+        {
+          "nid": "0x91E4F6A7",
+          "stub_address": "0x08B7FD8C"
+        },
+        {
+          "nid": "0x27CC57F0",
+          "stub_address": "0x08B7FD94"
+        }
+      ],
+      "sceSuspendForUser": [
+        {
+          "nid": "0x090CCB3F",
+          "stub_address": "0x08B800DC"
+        }
+      ],
+      "sceMpeg": [
+        {
+          "nid": "0x0E3C2E9D",
+          "stub_address": "0x08B7FF24"
+        },
+        {
+          "nid": "0x13407F13",
+          "stub_address": "0x08B7FF2C"
+        },
+        {
+          "nid": "0x167AFD9E",
+          "stub_address": "0x08B7FF34"
+        },
+        {
+          "nid": "0x21FF80E4",
+          "stub_address": "0x08B7FF3C"
+        },
+        {
+          "nid": "0x37295ED8",
+          "stub_address": "0x08B7FF44"
+        },
+        {
+          "nid": "0x42560F23",
+          "stub_address": "0x08B7FF4C"
+        },
+        {
+          "nid": "0x4571CC64",
+          "stub_address": "0x08B7FF54"
+        },
+        {
+          "nid": "0x591A4AA2",
+          "stub_address": "0x08B7FF5C"
+        },
+        {
+          "nid": "0x606A4649",
+          "stub_address": "0x08B7FF64"
+        },
+        {
+          "nid": "0x611E9E11",
+          "stub_address": "0x08B7FF6C"
+        },
+        {
+          "nid": "0x682A619B",
+          "stub_address": "0x08B7FF74"
+        },
+        {
+          "nid": "0x707B7629",
+          "stub_address": "0x08B7FF7C"
+        },
+        {
+          "nid": "0x740FCCD1",
+          "stub_address": "0x08B7FF84"
+        },
+        {
+          "nid": "0x800C44DF",
+          "stub_address": "0x08B7FF8C"
+        },
+        {
+          "nid": "0x874624D6",
+          "stub_address": "0x08B7FF94"
+        },
+        {
+          "nid": "0xA780CF7E",
+          "stub_address": "0x08B7FF9C"
+        },
+        {
+          "nid": "0xB240A59E",
+          "stub_address": "0x08B7FFA4"
+        },
+        {
+          "nid": "0xB5F6DC87",
+          "stub_address": "0x08B7FFAC"
+        },
+        {
+          "nid": "0xC132E22F",
+          "stub_address": "0x08B7FFB4"
+        },
+        {
+          "nid": "0xCEB870B1",
+          "stub_address": "0x08B7FFBC"
+        },
+        {
+          "nid": "0xD7A29F46",
+          "stub_address": "0x08B7FFC4"
+        },
+        {
+          "nid": "0xD8C5F121",
+          "stub_address": "0x08B7FFCC"
+        },
+        {
+          "nid": "0xE1CE83A7",
+          "stub_address": "0x08B7FFD4"
+        },
+        {
+          "nid": "0xF8DCB679",
+          "stub_address": "0x08B7FFDC"
+        },
+        {
+          "nid": "0xFE246728",
+          "stub_address": "0x08B7FFE4"
+        }
+      ],
+      "sceUmdUser": [
+        {
+          "nid": "0x20628E6F",
+          "stub_address": "0x08B800E4"
+        },
+        {
+          "nid": "0x46EBB729",
+          "stub_address": "0x08B800EC"
+        },
+        {
+          "nid": "0x4A9E5E29",
+          "stub_address": "0x08B800F4"
+        },
+        {
+          "nid": "0x6AF9B50A",
+          "stub_address": "0x08B800FC"
+        },
+        {
+          "nid": "0x6B4A146C",
+          "stub_address": "0x08B80104"
+        },
+        {
+          "nid": "0x8EF08FCE",
+          "stub_address": "0x08B8010C"
+        },
+        {
+          "nid": "0xAEE7404D",
+          "stub_address": "0x08B80114"
+        },
+        {
+          "nid": "0xBD2BDE07",
+          "stub_address": "0x08B8011C"
+        },
+        {
+          "nid": "0xC6183D47",
+          "stub_address": "0x08B80124"
+        }
+      ],
+      "sceDmac": [
+        {
+          "nid": "0x617F3FE6",
+          "stub_address": "0x08B7FE54"
+        }
+      ],
+      "scePower": [
+        {
+          "nid": "0x04B7766E",
+          "stub_address": "0x08B7FFEC"
+        },
+        {
+          "nid": "0xDFA8BAF8",
+          "stub_address": "0x08B7FFF4"
+        },
+        {
+          "nid": "0xEBD177D6",
+          "stub_address": "0x08B7FFFC"
+        }
+      ],
+      "sceUtility": [
+        {
+          "nid": "0x2A2B3DE0",
+          "stub_address": "0x08B8012C"
+        },
+        {
+          "nid": "0x2AD8E239",
+          "stub_address": "0x08B80134"
+        },
+        {
+          "nid": "0x50C4CD57",
+          "stub_address": "0x08B8013C"
+        },
+        {
+          "nid": "0x67AF3428",
+          "stub_address": "0x08B80144"
+        },
+        {
+          "nid": "0x8874DBE0",
+          "stub_address": "0x08B8014C"
+        },
+        {
+          "nid": "0x95FC253B",
+          "stub_address": "0x08B80154"
+        },
+        {
+          "nid": "0x9790B33C",
+          "stub_address": "0x08B8015C"
+        },
+        {
+          "nid": "0x9A1C91D7",
+          "stub_address": "0x08B80164"
+        },
+        {
+          "nid": "0xD4B95FFB",
+          "stub_address": "0x08B8016C"
+        },
+        {
+          "nid": "0xE49BFE92",
+          "stub_address": "0x08B80174"
+        }
+      ],
+      "sceImpose": [
+        {
+          "nid": "0x36AA6E91",
+          "stub_address": "0x08B7FEBC"
+        }
+      ],
+      "scesupPreAcc": [
+        {
+          "nid": "0x110E318B",
+          "stub_address": "0x08B8017C"
+        },
+        {
+          "nid": "0x2EC3F4D9",
+          "stub_address": "0x08B80184"
+        },
+        {
+          "nid": "0x348BA3E2",
+          "stub_address": "0x08B8018C"
+        },
+        {
+          "nid": "0x7ADA3927",
+          "stub_address": "0x08B80194"
+        },
+        {
+          "nid": "0x86DEBD66",
+          "stub_address": "0x08B8019C"
+        },
+        {
+          "nid": "0xA0EAF444",
+          "stub_address": "0x08B801A4"
+        },
+        {
+          "nid": "0xB03FF882",
+          "stub_address": "0x08B801AC"
+        }
+      ],
+      "StdioForUser": [
+        {
+          "nid": "0x172D316E",
+          "stub_address": "0x08B7FBEC"
+        },
+        {
+          "nid": "0xA6BAB2E9",
+          "stub_address": "0x08B7FBF4"
+        },
+        {
+          "nid": "0xF78BA90A",
+          "stub_address": "0x08B7FBFC"
+        }
+      ]
+    }
+  },
+  "text_analysis": {
+    "section_name": ".text",
+    "section_addr": "0x08804024",
+    "total_instructions": 913059,
+    "note": "Opcode counts reflect opcode-family classification from raw instruction words; this is not a proof that all encodings are supported by the AOT recompiler.",
+    "instruction_categories": {
+      "standard_mips": 516560,
+      "branch": 47563,
+      "jalr": 835,
+      "jal": 59553,
+      "jr": 15940,
+      "nop": 18765,
+      "special": 149420,
+      "j": 21845,
+      "cop1_fpu": 79717,
+      "vfpu": 2861
+    },
+    "vfpu_opcode_distribution": {
+      "op_0x36": 402,
+      "op_0x3C": 148,
+      "op_0x3E": 295,
+      "op_0x19": 329,
+      "op_0x37": 254,
+      "op_0x34": 518,
+      "op_0x18": 84,
+      "op_0x12": 145,
+      "op_0x32": 374,
+      "op_0x1B": 67,
+      "op_0x3A": 235,
+      "op_0x3F": 10
+    },
+    "control_flow_targets": {
+      "direct_j_occurrences": 21845,
+      "direct_j_unique_targets": 14362,
+      "direct_jal_occurrences": 59553,
+      "direct_jal_unique_targets": 7698,
+      "combined_unique_targets": 21471,
+      "note": "Target counts are destination addresses of branch/jump instructions and do not represent verified function boundaries."
+    },
+    "indirect_jumps_jr_count": 15940,
+    "indirect_calls_jalr_count": 835
+  }
+}
