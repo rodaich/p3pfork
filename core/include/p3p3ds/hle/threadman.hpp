@@ -37,6 +37,7 @@ constexpr std::int32_t SCE_KERNEL_ERROR_ILLEGAL_MODE           = kernel_error(0x
 constexpr std::int32_t SCE_KERNEL_ERROR_ILLEGAL_THID           = kernel_error(0x80020197u);
 constexpr std::int32_t SCE_KERNEL_ERROR_UNKNOWN_THID           = kernel_error(0x80020198u);
 constexpr std::int32_t SCE_KERNEL_ERROR_UNKNOWN_SEMID          = kernel_error(0x80020199u);
+constexpr std::int32_t SCE_KERNEL_ERROR_UNKNOWN_ALMID          = kernel_error(0x8002019Fu);
 constexpr std::int32_t SCE_KERNEL_ERROR_UNKNOWN_EVFID          = kernel_error(0x8002019Au);
 constexpr std::int32_t SCE_KERNEL_ERROR_UNKNOWN_CBID           = kernel_error(0x800201A1u);
 constexpr std::int32_t SCE_KERNEL_ERROR_DORMANT                = kernel_error(0x800201A2u);
@@ -149,6 +150,13 @@ struct CallbackObject {
     std::uint32_t notify_arg{};
 };
 
+struct AlarmObject {
+    std::int32_t uid{};
+    std::uint64_t deadline_us{};
+    std::uint32_t handler{};
+    std::uint32_t common{};
+};
+
 struct SemaphoreObject {
     std::int32_t uid{};
     std::string name;
@@ -201,6 +209,8 @@ public:
 
     void reset();
     std::int32_t create_callback(std::string_view name, std::uint32_t function, std::uint32_t common_argument);
+    std::int32_t set_alarm(psprecomp::Runtime &rt, std::uint32_t delay_us, std::uint32_t handler, std::uint32_t common);
+    std::int32_t cancel_alarm(std::int32_t uid);
     [[nodiscard]] const CallbackObject *get_callback(std::int32_t uid) const noexcept;
 
     std::int32_t init_root_thread(std::string_view name, std::uint32_t entry_pc, std::uint32_t sp, std::uint32_t gp);
@@ -340,6 +350,7 @@ private:
     void dispatch_next(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx);
     void load_thread(ThreadControlBlock &t, psprecomp::AllegrexContext &ctx, std::int32_t from_uid);
     void expire_deadlines(psprecomp::Runtime &rt);
+    bool dispatch_due_alarms(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx);
     void remove_from_object(ThreadControlBlock &t);
     void finish_wait(psprecomp::Runtime &rt, ThreadControlBlock &t, std::int32_t result, bool set_result = true);
     void insert_waiter(std::vector<std::int32_t> &waiters, std::int32_t uid, bool priority_order);
@@ -365,6 +376,7 @@ private:
     std::uint64_t idle_advances_{0};
     std::map<std::int32_t, ThreadControlBlock> threads_;
     std::map<std::int32_t, CallbackObject> callbacks_;
+    std::map<std::int32_t, AlarmObject> alarms_;
     std::map<std::int32_t, SemaphoreObject> semas_;
     std::map<std::int32_t, EventFlagObject> event_flags_;
     std::map<std::int32_t, MutexObject> mutexes_;
