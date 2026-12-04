@@ -301,6 +301,37 @@ int main() {
         std::cout << "  [PASS] PSP alarms: validation, cancellation, deadline dispatch and guest ABI\\n";
     }
 
+    // 9. An alarm is an idle-scheduler deadline and temporarily interrupts a blocked thread.
+    {
+        psprecomp::Runtime runtime(32u * 1024u * 1024u);
+        p3p3ds::KernelState kernel;
+        auto &tm = kernel.threads();
+        const auto root_uid = tm.init_root_thread("alarm_idle_root", 0x08804108u,
+            0x09FFFF00u, 0x08C42A50u);
+        runtime.cpu().set_gpr(28, 0x08C42A50u);
+        runtime.cpu().set_gpr(29, 0x09FFFF00u);
+        runtime.cpu().set_gpr(31, 0x0880410Cu);
+        runtime.cpu().pc = 0x08804108u;
+
+        constexpr std::uint32_t kAlarmHandler = 0x08805000u;
+        constexpr std::uint32_t kCommon = 0x87654321u;
+        TEST_CHECK(tm.set_alarm(runtime, 10u, kAlarmHandler, kCommon) > 0);
+        tm.block_current(runtime, runtime.cpu(),
+            p3p3ds::hle::WaitInfo{p3p3ds::hle::WaitType::Delay, 0,
+                100u, 0u, false});
+        TEST_CHECK_EQ(runtime.cpu().pc, kAlarmHandler);
+        TEST_CHECK_EQ(runtime.cpu().gpr[4], kCommon);
+
+        runtime.cpu().set_gpr(2, 0u);
+        tm.guest_call_returned(runtime, runtime.cpu());
+        TEST_CHECK_EQ(tm.now(), 100u);
+        TEST_CHECK_EQ(tm.current_thread_id(), root_uid);
+        TEST_CHECK(tm.current_thread() != nullptr &&
+            tm.current_thread()->status == p3p3ds::hle::InternalThreadState::Running);
+        TEST_CHECK_EQ(runtime.cpu().pc, 0x08804108u);
+        std::cout << "  [PASS] Alarm participates in idle advancement and restores blocked thread wait\\n";
+    }
+
     if (g_failure_count > 0) {
         std::cerr << "[FAIL] " << g_failure_count << " test check(s) failed.\n";
         return 1;
