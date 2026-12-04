@@ -3,9 +3,6 @@ name: Extract and organize P3P3DS source
 on:
   push:
     branches: [main]
-    paths:
-      - "P3P3DS-master.zip"
-      - ".github/workflows/extract-p3p3ds.yml"
   workflow_dispatch:
 
 permissions:
