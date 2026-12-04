@@ -601,8 +601,6 @@ std::int32_t ThreadManager::set_alarm(psprecomp::Runtime &rt, std::uint32_t dela
 std::int32_t ThreadManager::cancel_alarm(std::int32_t uid) {
     const auto erased = alarms_.erase(uid);
     if (erased == 0u) return SCE_KERNEL_ERROR_UNKNOWN_ALMID;
-    if (runtime_ != nullptr)
-        runtime_->event("alarm_cancel", {{"uid", u(uid)}, {"time_us", now_us_}});
     return 0;
 }
 
