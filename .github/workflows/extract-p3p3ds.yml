@@ -90,7 +90,7 @@ jobs:
           print(f"Extracted {len(written)} files into P3P3DS/; removed original ZIP.")
           PY
 
-      - name: Commit organized source
+      - name: Commit organized source (retry on latest main)
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
