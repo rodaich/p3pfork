@@ -416,6 +416,9 @@ void ThreadManager::dispatch_next(psprecomp::Runtime &rt, psprecomp::AllegrexCon
         std::uint64_t deadline = kNoDeadline;
         for (const auto &[uid, t] : threads_)
             if (t.status == InternalThreadState::Waiting && !t.suspended) deadline = std::min(deadline, t.wait.deadline);
+        // Alarm deadlines participate in idle advancement just like thread waits.
+        for (const auto &[uid, alarm] : alarms_)
+            deadline = std::min(deadline, alarm.deadline_us);
         if (deadline == kNoDeadline) {
             std::string detail = "Deadlock: all threads wait without a deadline:";
             for (const auto &[uid, t] : threads_)
@@ -429,6 +432,9 @@ void ThreadManager::dispatch_next(psprecomp::Runtime &rt, psprecomp::AllegrexCon
         ++idle_advances_;
         if (deadline > now_us_) now_us_ = deadline;
         expire_deadlines(rt);
+        // If an alarm is the next event while every PSP thread is blocked,
+        // execute its guest handler on the interrupted thread context.
+        if (dispatch_due_alarms(rt, ctx)) return;
     }
 }
 
@@ -614,22 +620,48 @@ bool ThreadManager::dispatch_due_alarms(psprecomp::Runtime &rt, psprecomp::Alleg
     const AlarmObject alarm = due->second;
     alarms_.erase(due); // alarms are one-shot; remove before guest execution
     auto *thread = current_thread();
-    if (thread == nullptr || thread->status != InternalThreadState::Running) {
-        // Keep execution deterministic: defer until a guest thread is running.
+    if (thread == nullptr ||
+        (thread->status != InternalThreadState::Running && thread->status != InternalThreadState::Waiting)) {
+        // Keep execution deterministic if no guest thread context can be resumed.
         alarms_.emplace(alarm.uid, alarm);
         return false;
     }
 
+    const std::int32_t alarm_thread_uid = thread->uid;
+    const bool interrupted_wait = thread->status == InternalThreadState::Waiting;
+    const WaitInfo saved_wait = thread->wait;
+    if (interrupted_wait) thread->status = InternalThreadState::Running;
+
     const auto resume = ctx;
     const auto gp = thread->gp;
     rt.event("alarm_fire", {{"uid", u(alarm.uid)}, {"deadline_us", alarm.deadline_us},
-        {"time_us", now_us_}, {"handler", alarm.handler}, {"common", alarm.common}});
+        {"time_us", now_us_}, {"handler", alarm.handler}, {"common", alarm.common},
+        {"thread", u(alarm_thread_uid)}, {"interrupted_wait", interrupted_wait ? 1u : 0u}});
     call_guest(rt, ctx, resume, alarm.handler, {alarm.common}, gp,
-        [this](psprecomp::Runtime &finish_rt, psprecomp::AllegrexContext &finish_ctx, std::uint32_t handler_result) {
+        [this, alarm_thread_uid, interrupted_wait, saved_wait](psprecomp::Runtime &finish_rt,
+            psprecomp::AllegrexContext &finish_ctx, std::uint32_t handler_result) {
             finish_rt.event("alarm_handler_return", {{"result", handler_result}});
             // The alarm API is one-shot. Do not infer undocumented repeat semantics
             // from the handler's SceUInt return value.
-            dispatch_due_alarms(finish_rt, finish_ctx);
+            if (interrupted_wait) {
+                if (auto *interrupted = get_thread(alarm_thread_uid)) {
+                    interrupted->wait = saved_wait;
+                    interrupted->context = finish_ctx;
+                    interrupted->status = InternalThreadState::Waiting;
+                    if (saved_wait.deadline <= now_us_) {
+                        const bool timed_out = saved_wait.type != WaitType::Delay &&
+                            saved_wait.type != WaitType::Vblank && saved_wait.type != WaitType::Audio &&
+                            saved_wait.type != WaitType::Io;
+                        finish_wait(finish_rt, *interrupted,
+                            timed_out ? SCE_KERNEL_ERROR_WAIT_TIMEOUT : 0,
+                            saved_wait.type != WaitType::Io);
+                    }
+                }
+                dispatch_next(finish_rt, finish_ctx);
+                return;
+            }
+            if (!dispatch_due_alarms(finish_rt, finish_ctx))
+                preempt_if_needed(finish_rt, finish_ctx);
         });
     return true;
 }
