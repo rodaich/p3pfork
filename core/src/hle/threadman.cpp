@@ -59,6 +59,7 @@ void ThreadManager::reset() {
     idle_advances_ = 0;
     threads_.clear();
     callbacks_.clear();
+    alarms_.clear();
     semas_.clear();
     event_flags_.clear();
     mutexes_.clear();
@@ -573,11 +574,74 @@ void ThreadManager::preempt_if_needed(psprecomp::Runtime &rt, psprecomp::Allegre
     rt.event("thread_preempt", {{"from", u(cur->uid)}, {"to", u(best->uid)}, {"time", now_us_}});
 }
 
+std::int32_t ThreadManager::set_alarm(psprecomp::Runtime &rt, std::uint32_t delay_us,
+                                      std::uint32_t handler, std::uint32_t common) {
+    if (handler == 0u || (handler & 3u) != 0u)
+        return SCE_KERNEL_ERROR_ILLEGAL_ENTRY;
+    if (!rt.memory().contains(handler, 4u))
+        return SCE_KERNEL_ERROR_ILLEGAL_ADDR;
+    if (static_cast<std::uint64_t>(delay_us) >
+        std::numeric_limits<std::uint64_t>::max() - now_us_)
+        return SCE_KERNEL_ERROR_ILLEGAL_ARGUMENT;
+
+    const std::int32_t uid = next_uid_++;
+    const std::uint64_t deadline = now_us_ + static_cast<std::uint64_t>(delay_us);
+    alarms_.emplace(uid, AlarmObject{uid, deadline, handler, common});
+    rt.event("alarm_set", {{"uid", u(uid)}, {"deadline_us", deadline},
+        {"handler", handler}, {"common", common}});
+    return uid;
+}
+
+std::int32_t ThreadManager::cancel_alarm(std::int32_t uid) {
+    const auto erased = alarms_.erase(uid);
+    if (erased == 0u) return SCE_KERNEL_ERROR_UNKNOWN_ALMID;
+    if (runtime_ != nullptr)
+        runtime_->event("alarm_cancel", {{"uid", u(uid)}, {"time_us", now_us_}});
+    return 0;
+}
+
+bool ThreadManager::dispatch_due_alarms(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    auto due = alarms_.end();
+    for (auto it = alarms_.begin(); it != alarms_.end(); ++it) {
+        if (it->second.deadline_us > now_us_) continue;
+        if (due == alarms_.end() ||
+            it->second.deadline_us < due->second.deadline_us ||
+            (it->second.deadline_us == due->second.deadline_us && it->first < due->first))
+            due = it;
+    }
+    if (due == alarms_.end()) return false;
+
+    const AlarmObject alarm = due->second;
+    alarms_.erase(due); // alarms are one-shot; remove before guest execution
+    auto *thread = current_thread();
+    if (thread == nullptr || thread->status != InternalThreadState::Running) {
+        // Keep execution deterministic: defer until a guest thread is running.
+        alarms_.emplace(alarm.uid, alarm);
+        return false;
+    }
+
+    const auto resume = ctx;
+    const auto gp = thread->gp;
+    rt.event("alarm_fire", {{"uid", u(alarm.uid)}, {"deadline_us", alarm.deadline_us},
+        {"time_us", now_us_}, {"handler", alarm.handler}, {"common", alarm.common}});
+    call_guest(rt, ctx, resume, alarm.handler, {alarm.common}, gp,
+        [this](psprecomp::Runtime &finish_rt, psprecomp::AllegrexContext &finish_ctx, std::uint32_t handler_result) {
+            finish_rt.event("alarm_handler_return", {{"result", handler_result}});
+            // The alarm API is one-shot. Do not infer undocumented repeat semantics
+            // from the handler's SceUInt return value.
+            dispatch_due_alarms(finish_rt, finish_ctx);
+        });
+    return true;
+}
+
 void ThreadManager::on_syscall_return(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     memory_ = &rt.memory();
     runtime_ = &rt;
     now_us_ += kSyscallCostUs;
     expire_deadlines(rt);
+    // Alarm handlers execute as guest calls on the currently running PSP thread.
+    // The callback continuation restores the interrupted context before resuming.
+    if (dispatch_due_alarms(rt, ctx)) return;
     // Callbacks are delivered only at CB waits and sceKernelCheckCallback.
     preempt_if_needed(rt, ctx);
 }
