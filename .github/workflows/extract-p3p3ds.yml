@@ -101,4 +101,5 @@ jobs:
             exit 0
           fi
           git commit -m "Extract and organize P3P3DS source tree"
+          git pull --rebase origin main
           git push
