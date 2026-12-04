@@ -140,6 +140,14 @@ void register_threadman_for_user(psprecomp::Runtime &runtime, KernelState &kerne
         ctx.set_gpr(3, static_cast<std::uint32_t>(tm.now() >> 32u));
     });
 
+    // ---- Alarms -----------------------------------------------------------------
+    reg(0x6652B8CAu, [&tm](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { // sceKernelSetAlarm
+        ctx.set_gpr(2, u(tm.set_alarm(rt, ctx.gpr[4], ctx.gpr[5], ctx.gpr[6])));
+    });
+    reg(0x7E65B999u, [&tm](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { // sceKernelCancelAlarm
+        ctx.set_gpr(2, u(tm.cancel_alarm(s(ctx.gpr[4]))));
+    });
+
     // ---- Semaphores -------------------------------------------------------------
     reg(0xD6DA4BA1u, [&tm](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { // sceKernelCreateSema
         const auto name = guest_name(rt.memory(), ctx.gpr[4]);
