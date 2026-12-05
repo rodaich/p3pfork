@@ -26,19 +26,56 @@ void register_display_module(psprecomp::Runtime &runtime, KernelState &kernel) {
     runtime.register_hle("sceDisplay", 0x289D82FEu,
         [&kernel](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             const std::uint32_t topaddr = ctx.gpr[4];
-            const int bufferwidth = static_cast<int>(ctx.gpr[5]);
-            const int pixelformat = static_cast<int>(ctx.gpr[6]);
-            const int sync = static_cast<int>(ctx.gpr[7]);
-            kernel.display().set_framebuf(topaddr, bufferwidth, pixelformat, sync);
-            rt.event("display_framebuffer", {{"address",topaddr},{"stride",ctx.gpr[5]},{"format",ctx.gpr[6]},{"sync",ctx.gpr[7]}});
-            std::cout << "\n====================================================\n"
-                      << "   [P3P3DS VISUAL PROBE] REAL PSP FRAMEBUFFER SET!\n"
-                      << "====================================================\n"
-                      << "  topaddr:      0x" << std::hex << topaddr << "\n"
-                      << "  bufferwidth:  " << std::dec << bufferwidth << "\n"
-                      << "  pixelformat:  " << pixelformat << " (0:565, 1:5551, 2:4444, 3:8888)\n"
-                      << "  sync:         " << sync << "\n"
-                      << "====================================================\n\n";
+            const std::uint32_t bufferwidth = ctx.gpr[5];
+            const std::uint32_t pixelformat = ctx.gpr[6];
+            const std::uint32_t sync = ctx.gpr[7];
+
+            // PSP display buffers are 480x272, with bufferwidth describing the
+            // pixel stride. Validate the entire readable span before calling it
+            // a real framebuffer. In particular, 0x40000000 is NOT the PSP
+            // uncached VRAM alias (0x44000000) and must not be silently remapped.
+            const std::uint32_t bytes_per_pixel =
+                pixelformat == 0u || pixelformat == 1u || pixelformat == 2u ? 2u :
+                pixelformat == 3u ? 4u : 0u;
+            const std::uint64_t span64 =
+                static_cast<std::uint64_t>(bufferwidth) * 272u * bytes_per_pixel;
+            const bool dimensions_valid = bufferwidth >= 480u && bufferwidth <= 1024u &&
+                bytes_per_pixel != 0u && span64 <= 0xFFFFFFFFull;
+            const std::uint32_t span = dimensions_valid ? static_cast<std::uint32_t>(span64) : 0u;
+            const bool memory_valid = dimensions_valid && topaddr != 0u &&
+                rt.memory().contains(topaddr, span) &&
+                rt.memory().raw_pointer(topaddr, span) != nullptr;
+
+            kernel.display().set_framebuf(topaddr, static_cast<int>(bufferwidth),
+                static_cast<int>(pixelformat), static_cast<int>(sync));
+
+            // PSP titles may repeat SetFrameBuf every frame. Emit diagnostics
+            // only when the requested configuration changes, never per frame.
+            static std::uint32_t last_address = 0xFFFFFFFFu;
+            static std::uint32_t last_stride = 0xFFFFFFFFu;
+            static std::uint32_t last_format = 0xFFFFFFFFu;
+            static std::uint32_t last_sync = 0xFFFFFFFFu;
+            static bool last_memory_valid = false;
+            if (topaddr != last_address || bufferwidth != last_stride ||
+                pixelformat != last_format || sync != last_sync ||
+                memory_valid != last_memory_valid) {
+                rt.event("display_framebuffer_probe", {
+                    {"address", topaddr}, {"stride", bufferwidth},
+                    {"format", pixelformat}, {"sync", sync},
+                    {"span_bytes", span}, {"memory_valid", memory_valid ? 1u : 0u}});
+                std::cout << "[DISPLAY] PSP framebuffer request: addr=0x"
+                          << std::hex << topaddr << std::dec
+                          << " stride=" << bufferwidth
+                          << " format=" << pixelformat
+                          << " bytes=" << span
+                          << " guest_memory=" << (memory_valid ? "VALID" : "NOT MAPPED")
+                          << " (diagnostic only; GE->PICA200 remains the presentation path)\n";
+                last_address = topaddr;
+                last_stride = bufferwidth;
+                last_format = pixelformat;
+                last_sync = sync;
+                last_memory_valid = memory_valid;
+            }
             ctx.set_gpr(2, 0u);
         });
 
